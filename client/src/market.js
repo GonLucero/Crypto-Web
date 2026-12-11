@@ -1,4 +1,5 @@
-export const ASSETS = [
+import snapshot from "./market-snapshot.json";
+const KNOWN_ASSETS = [
   ["BTC", "Bitcoin", "#f7931a", 67420, 2.34, 2480000000],
   ["ETH", "Ethereum", "#a5a6ec", 3520, 1.82, 1340000000],
   ["SOL", "Solana", "#72eac5", 148.65, 5.21, 624000000],
@@ -72,19 +73,31 @@ export function saveFavorites(value) {
 }
 export function normalizeTickers(data) {
   if (!Array.isArray(data)) throw new Error("Respuesta de mercado inválida");
-  const rows = ASSETS.map((asset) => {
-    const item = data.find((row) => row.symbol === asset.symbol);
-    if (!item) return null;
-    const price = Number(item.lastPrice),
-      change = Number(item.priceChangePercent),
-      volume = Number(item.quoteVolume);
-    return Number.isFinite(price) &&
-      price > 0 &&
-      Number.isFinite(change) &&
-      Number.isFinite(volume)
-      ? { ...asset, price, change, volume }
-      : null;
-  }).filter(Boolean);
+  const known = new Map(KNOWN_ASSETS.map((asset) => [asset.symbol, asset]));
+  const rows = data
+    .filter(
+      (item) => typeof item.symbol === "string" && item.symbol.endsWith("USDT"),
+    )
+    .map((item) => {
+      const ticker = item.symbol.slice(0, -4),
+        asset = known.get(item.symbol) || {
+          ticker,
+          name: ticker,
+          color: "#9fcfb6",
+          symbol: item.symbol,
+        };
+      const price = Number(item.lastPrice),
+        change = Number(item.priceChangePercent),
+        volume = Number(item.quoteVolume);
+      return Number.isFinite(price) &&
+        price > 0 &&
+        Number.isFinite(change) &&
+        Number.isFinite(volume) &&
+        volume > 0
+        ? { ...asset, price, change, volume }
+        : null;
+    })
+    .filter(Boolean);
   if (!rows.length) throw new Error("No hay cotizaciones disponibles");
   return rows;
 }
@@ -105,3 +118,5 @@ export const money = (value) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: value < 1 ? 4 : 2,
   }).format(value);
+
+export const ASSETS = normalizeTickers(snapshot);

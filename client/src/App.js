@@ -82,6 +82,7 @@ function Chart({ values, positive = true, large = false }) {
 function Dashboard() {
   const navigate = useNavigate(),
     location = useLocation();
+  const [page, setPage] = useState(1);
   const [rows, setRows] = useState(ASSETS),
     [query, setQuery] = useState(""),
     [mode, setMode] = useState("all"),
@@ -108,10 +109,7 @@ function Dashboard() {
     const controller = new AbortController(),
       timeout = setTimeout(() => controller.abort(), 8000);
     setStatus("loading");
-    const symbols = encodeURIComponent(
-      JSON.stringify(ASSETS.map((a) => a.symbol)),
-    );
-    requestJSON(`${API}/ticker/24hr?symbols=${symbols}`, controller.signal)
+    requestJSON(`${API}/ticker/24hr`, controller.signal)
       .then((data) => {
         if (!active) return;
         setRows(normalizeTickers(data));
@@ -174,6 +172,8 @@ function Dashboard() {
         "Los favoritos están disponibles durante esta sesión; no se pudieron guardar en el navegador.",
       );
   }
+  useEffect(() => setPage(1), [query, mode, sort]);
+  const pages = Math.max(1, Math.ceil(visible.length / 40));
   return (
     <div className="market-app">
       <a className="skip" href="#market-main">
@@ -216,7 +216,7 @@ function Dashboard() {
         <div className="sidebar-bottom">
           <span className="author-avatar">GL</span>
           <div>
-            Gonzalo Lucero<small>Proyecto de portfolio</small>
+            Gonzalo Lucero<small>Crypto-Web</small>
           </div>
           <a
             href="https://github.com/GonLucero/Crypto-Web"
@@ -236,10 +236,10 @@ function Dashboard() {
           <span className={`source-pill ${status === "live" ? "live" : ""}`}>
             <i />
             {status === "live"
-              ? "Datos de Binance"
+              ? `Binance · ${updated?.toLocaleTimeString("es-AR")}`
               : status === "loading"
                 ? "Conectando…"
-                : "Modo demostración"}
+                : "Mercado"}
           </span>
         </header>
         <main id="market-main">
@@ -259,34 +259,26 @@ function Dashboard() {
               ↻ {status === "loading" ? "Actualizando" : "Actualizar"}
             </button>
           </div>
-          <div className="data-notice" role="status">
-            {status === "live"
-              ? `Cotizaciones del proveedor · ${updated?.toLocaleTimeString("es-AR")} · Pares USDT. No son dólares bancarios.`
-              : status === "loading"
-                ? "Intentando conectar con el proveedor. Mientras tanto se muestran valores ilustrativos."
-                : "Datos de ejemplo: las cotizaciones no son actuales. Podés probar la conexión con “Actualizar”."}
-            <span>Sin operaciones ni fondos reales</span>
-          </div>
           <section className="metrics" aria-label="Resumen del mercado">
             <article>
-              <span>Activos seguidos</span>
+              <span>Monedas</span>
               <strong>
                 {rows.length}
-                <small> / USDT</small>
+                <small></small>
               </strong>
-              <p>Selección de activos</p>
+              <p>Mercado</p>
             </article>
             <article>
-              <span>Volumen de la selección · 24 h</span>
+              <span>Volumen · 24 h</span>
               <strong>${compact(volume)}</strong>
               <p>
                 {status === "live"
                   ? "Reportado por Binance"
-                  : "Valor ilustrativo"}
+                  : "Última cotización guardada"}
               </p>
             </article>
             <article>
-              <span>Balance de la selección</span>
+              <span>Variación del mercado</span>
               <strong className="positive">
                 {gainers}
                 <small> en alza</small>
@@ -308,12 +300,12 @@ function Dashboard() {
                 <Mark asset={selected} />
                 <div>
                   <h2>
-                    {selected.name} <span>{selected.ticker}/USDT</span>
+                    {selected.name} <span>{selected.ticker}</span>
                   </h2>
                   <p>
                     {historyLive
                       ? "Historial del proveedor"
-                      : "Gráfico ilustrativo · no histórico real"}
+                      : "Historial de precios"}
                   </p>
                 </div>
               </div>
@@ -339,14 +331,22 @@ function Dashboard() {
               <Change value={selected.change} />
               <span>24 h</span>
             </div>
-            <Chart values={history} large positive={selected.change >= 0} />
+            {historyLive ? (
+              <Chart values={history} large positive={selected.change >= 0} />
+            ) : (
+              <div className="chart-unavailable">
+                {status === "loading"
+                  ? "Cargando historial…"
+                  : "Historial no disponible"}
+              </div>
+            )}
             <div className="chart-caption">
               <span>
                 {historyLive
                   ? "Cierres de velas del período"
-                  : "Visualización de ejemplo"}
+                  : "Historial no disponible"}
               </span>
-              <span>Cotización en USDT</span>
+              <span></span>
             </div>
           </section>
           <section className="market-list">
@@ -403,14 +403,14 @@ function Dashboard() {
                   <tr>
                     <th aria-label="Favorito" />
                     <th>Activo</th>
-                    <th>Precio / USDT</th>
+                    <th>Precio</th>
                     <th>Variación 24 h</th>
                     <th>Volumen 24 h</th>
                     <th>Vista</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((asset) => (
+                  {visible.slice((page - 1) * 40, page * 40).map((asset) => (
                     <tr
                       key={asset.ticker}
                       className={
@@ -478,15 +478,28 @@ function Dashboard() {
               </div>
             )}
           </section>
+          <nav className="market-pagination" aria-label="Páginas del mercado">
+            <button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+              ← Anterior
+            </button>
+            <span>
+              {page} / {pages} · {visible.length} monedas
+            </span>
+            <button
+              disabled={page >= pages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Siguiente →
+            </button>
+          </nav>
           {notice && (
             <p role="status" className="storage-notice">
               {notice}
             </p>
           )}
           <footer>
-            Crypto-Web · Diseño y desarrollo por{" "}
-            <a href="https://gonzalo-lucero.vercel.app/">Gonzalo Lucero ↗</a>
-            <span>Dashboard informativo · Portfolio</span>
+            Crypto-Web · Diseño y desarrollo por <span>Gonzalo Lucero</span>
+            <span>Crypto-Web</span>
           </footer>
         </main>
       </div>

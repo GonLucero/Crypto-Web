@@ -810,3 +810,5 @@ footer > span {
     animation: none !important;
   }
 }
+
+.market-pagination{display:flex;align-items:center;justify-content:center;gap:20px;padding:25px;font-size:12px}.market-pagination button{background:#263b2e;color:#d7eddd;border:1px solid #435d4b;border-radius:8px;padding:10px}.market-pagination button:disabled{opacity:.4}
