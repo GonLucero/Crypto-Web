@@ -1,37 +1,16 @@
-# Crypto-Web | Dashboard de criptomonedas
+# Crypto-Web
 
-Aplicación frontend desarrollada con **React, JavaScript y Redux** para consultar y explorar información de criptomonedas a partir de una API externa.
+Dashboard responsive de criptomonedas: búsqueda, ordenamiento, favoritos locales y gráfico por activo.
 
-## Funcionalidades
+Intenta consultar cotizaciones y velas públicas de Binance. Si el servicio no responde, muestra datos ilustrativos con aviso visible. Los pares son USDT; no realiza operaciones ni maneja fondos.
 
-- Búsqueda de monedas.
-- Filtros por tipo de cambio y precio.
-- Ordenamiento alfabético.
-- Vista de detalle de cada moneda y visualización de sus valores.
+## Desarrollo
+Node.js 24.
 
-La información se obtiene de Binance. La disponibilidad de datos depende del servicio externo.
-
-## Qué muestra este proyecto
-
-Integración de APIs, manejo de estado con Redux y construcción de una interfaz que permite buscar, ordenar y filtrar información.
-
-## Estructura y preparación
-
-La aplicación se encuentra en [`client/`](client/).
-
-```bash
-git clone https://github.com/GonLucero/Crypto-Web.git
-cd Crypto-Web/client
-npm install
-npm run
+```sh
+cd client
+npm install --legacy-peer-deps
+npm start
 ```
 
-`npm run` permite consultar los scripts disponibles en el proyecto. Utilizá el script de desarrollo definido en `client/package.json` y revisá la configuración de la API antes de ejecutarlo. El código corresponde a un proyecto de 2022 y puede requerir ajustes de dependencias para herramientas actuales.
-
-## Publicación
-
-El repositorio conserva como referencia el despliegue [crypto-web1.vercel.app](https://crypto-web1.vercel.app/). Su disponibilidad actual no está verificada.
-
-## Autor
-
-[Gonzalo Lucero](https://github.com/GonLucero) · [LinkedIn](https://www.linkedin.com/in/gon-lucero-js/)
+`npm run build` genera `client/build`. Netlify tiene configuración en la raíz; en Vercel usar raíz `client` y Create React App.

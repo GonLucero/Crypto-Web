@@ -1,0 +1,7 @@
+
+# Local build and environment
+client/build/
+node_modules/
+.env
+.env.local
+.env.production.local
