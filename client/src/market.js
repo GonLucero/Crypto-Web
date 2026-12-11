@@ -116,7 +116,7 @@ export const money = (value) =>
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
-    maximumFractionDigits: value < 1 ? 4 : 2,
+    maximumFractionDigits: value < 0.01 ? 10 : value < 1 ? 6 : 2,
   }).format(value);
 
 export const ASSETS = normalizeTickers(snapshot);
